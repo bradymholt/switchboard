@@ -60,9 +60,25 @@ enum Scripts {
       const open = window.open;
       // Slack calls open('', 'main') to focus its main window, which an embedded view doesn't have.
       window.open = function (url, target, features) {
-        if (!url && target && target !== '_blank' && !features) { window.focus(); return window; }
+        if (!url && target && target !== '_blank' && !features) {
+          post({ type: 'log', message: `window.open('', '${target}') → window.focus() in ${where()}` });
+          window.focus();
+          return window;
+        }
         return open.apply(this, arguments);
       };
+
+      const where = () => location.host + (window === window.top ? '' : ' (subframe)');
+      const describe = (el) => {
+        if (!el || !el.tagName) return 'none';
+        const qa = el.getAttribute('data-qa');
+        return el.tagName.toLowerCase() + (el.id ? '#' + el.id : '') + (qa ? `[data-qa=${qa}]` : '');
+      };
+      const editable = (el) => el && (el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+      document.addEventListener('focusout', (e) => {
+        if (!editable(e.target)) return;
+        post({ type: 'log', message: `focusout ${describe(e.target)} → ${describe(e.relatedTarget)}, document.hasFocus=${document.hasFocus()} in ${where()}` });
+      }, true);
 
       if (navigator.mediaDevices && navigator.mediaDevices.enumerateDevices) {
         const enumerate = navigator.mediaDevices.enumerateDevices.bind(navigator.mediaDevices);

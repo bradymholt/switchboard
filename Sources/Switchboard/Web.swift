@@ -273,6 +273,8 @@ final class ServiceController: NSObject, ObservableObject {
         case "badge":
             appBadge = Badge(fromScriptValue: body["count"])
             updateBadge()
+        case "log":
+            FocusLog.log("[\(config.name)] \(body["message"] as? String ?? "")")
         default:
             break
         }
@@ -427,6 +429,7 @@ extension ServiceController: WKDownloadDelegate {
 extension ServiceController: WKUIDelegate {
     func webView(_ webView: WKWebView, createWebViewWith configuration: WKWebViewConfiguration,
                  for action: WKNavigationAction, windowFeatures: WKWindowFeatures) -> WKWebView? {
+        FocusLog.log("[\(config.name)] window.open \(action.request.url?.absoluteString ?? "nil") linkActivated=\(action.navigationType == .linkActivated)")
         if let url = action.request.url, url.scheme != "about", !url.absoluteString.isEmpty,
            routeExternally(url, linkActivated: true, newWindow: true) {
             return nil
@@ -524,6 +527,7 @@ final class PopupWindow: NSObject {
     /// Pages like Slack's huddle open `about:blank` and render into it from the opener.
     func revealIfPending() {
         guard !closed, !window.isVisible else { return }
+        FocusLog.log("[\(owner?.config.name ?? "?")] showing blank popup window")
         window.center()
         window.makeKeyAndOrderFront(nil)
     }
@@ -564,6 +568,7 @@ extension PopupWindow: WKNavigationDelegate {
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         guard !window.isVisible, !closed, ["http", "https"].contains(webView.url?.scheme) else { return }
+        FocusLog.log("[\(owner?.config.name ?? "?")] showing popup window for \(webView.url?.absoluteString ?? "nil")")
         window.center()
         window.makeKeyAndOrderFront(nil)
     }
