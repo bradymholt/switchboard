@@ -27,6 +27,7 @@ final class ServiceStore: ObservableObject {
     }
 
     func reload() {
+        FocusLog.log("reloading services.json")
         configDate = ConfigFile.modificationDate
         let configs: [ServiceConfig]
         switch ConfigFile.load() {
@@ -58,6 +59,7 @@ final class ServiceStore: ObservableObject {
     }
 
     func select(_ id: String?) {
+        FocusLog.log("select service \(id ?? "nil")")
         selectedID = id
         UserDefaults.standard.set(id, forKey: "selectedService")
         selected?.hasUnseenNotification = false
@@ -73,6 +75,7 @@ final class ServiceStore: ObservableObject {
     }
 
     func open(_ url: URL, in controller: ServiceController) {
+        FocusLog.log("opening \(url.absoluteString) in \(controller.config.name)")
         controller.webView.load(URLRequest(url: url))
         select(controller.config.id)
     }
