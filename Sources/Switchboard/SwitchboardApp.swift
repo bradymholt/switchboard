@@ -78,8 +78,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         ])
 
         window = MainWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
-                          styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
-                          backing: .buffered, defer: false)
+                            styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                            backing: .buffered, defer: false)
         window.title = "Switchboard"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true
