@@ -77,7 +77,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             store.container.bottomAnchor.constraint(equalTo: root.bottomAnchor),
         ])
 
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
+        window = MainWindow(contentRect: NSRect(x: 0, y: 0, width: 1280, height: 860),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
                           backing: .buffered, defer: false)
         window.title = "Switchboard"
@@ -138,5 +138,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
             showWindow()
             ServiceStore.shared.notificationClicked(service: service, notification: id)
         }
+    }
+}
+
+/// Background services' pages call element.focus() too, and WebKit answers by making their hidden
+/// web view first responder, which takes the keyboard from the service on screen.
+final class MainWindow: NSWindow {
+    override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
+        if let view = responder as? NSView, view.isHiddenOrHasHiddenAncestor { return false }
+        return super.makeFirstResponder(responder)
     }
 }
