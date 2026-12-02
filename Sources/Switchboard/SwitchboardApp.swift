@@ -90,7 +90,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
         window.center()
         window.setFrameAutosaveName("SwitchboardMain")
 
-        FocusLog.start(mainWindow: window)
         store.start()
         NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
             let modifiers = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
