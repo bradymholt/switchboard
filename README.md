@@ -71,7 +71,7 @@ Edit `~/.config/switchboard/services.json` (⌘, in the app). Changes apply with
 
 ## Behavior
 
-- Web notifications become macOS notifications; clicking one opens the service and fires the page's `onclick`.
+- Web notifications become macOS notifications; clicking one opens the service and fires the page's `onclick`. Turn them off with Switchboard → Show macOS Notifications; the service's sidebar icon still gets a dot.
 - Dock badge shows the total unread count.
 - Links to another configured service switch to that service; other sites open in your default browser. Sign-in popups (Google, Microsoft, Apple, Okta…) stay in-app.
 - ⌘1–9 switch services, ⇧⌘[ / ⇧⌘] cycle, ⌘R reload, ⌘[ / ⌘] back/forward, ⌘= / ⌘- / ⌘0 zoom, ⌘F find in page.

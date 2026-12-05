@@ -93,6 +93,7 @@ final class ServiceStore: ObservableObject {
         let isFront = NSApp.isActive && selectedID == controller.config.id && container.window?.isVisible == true
         if isFront { return }
         controller.hasUnseenNotification = true
+        guard MacNotifications.enabled else { return }
 
         let content = UNMutableNotificationContent()
         content.title = title

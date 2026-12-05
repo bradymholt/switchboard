@@ -5,6 +5,7 @@ import UserNotifications
 struct SwitchboardApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @StateObject private var store = ServiceStore.shared
+    @AppStorage(MacNotifications.key) private var macNotifications = true
 
     var body: some Scene {
         Settings { EmptyView() }
@@ -12,6 +13,8 @@ struct SwitchboardApp: App {
             .commands {
                 CommandGroup(replacing: .appSettings) {
                     Button("Edit Services…", action: ConfigFile.open).keyboardShortcut(",")
+                    Toggle("Show macOS Notifications", isOn: $macNotifications)
+                        .onChange(of: macNotifications) { if macNotifications { MacNotifications.requestAuthorization() } }
                 }
                 CommandGroup(replacing: .newItem) {}
                 CommandGroup(after: .textEditing) {
@@ -55,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
-        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
+        if MacNotifications.enabled { MacNotifications.requestAuthorization() }
 
         let store = ServiceStore.shared
         let sidebar = NSHostingView(rootView: SidebarView(store: store))
@@ -146,5 +149,15 @@ final class MainWindow: NSWindow {
     override func makeFirstResponder(_ responder: NSResponder?) -> Bool {
         if let view = responder as? NSView, view.isHiddenOrHasHiddenAncestor { return false }
         return super.makeFirstResponder(responder)
+    }
+}
+
+enum MacNotifications {
+    static let key = "macNotifications"
+
+    static var enabled: Bool { UserDefaults.standard.object(forKey: key) as? Bool ?? true }
+
+    static func requestAuthorization() {
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in }
     }
 }
