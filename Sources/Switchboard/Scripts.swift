@@ -5,7 +5,7 @@ enum Scripts {
     (() => {
       if (window.__switchboardInstalled) return;
       window.__switchboardInstalled = true;
-      const post = (msg) => { try { window.webkit.messageHandlers.switchboard.postMessage(msg); } catch (_) {} };
+      const post = (msg) => window.dispatchEvent(new CustomEvent('__switchboard', { detail: JSON.stringify(msg) }));
       const newId = () => Math.random().toString(36).slice(2) + Date.now().toString(36);
       const live = new Map();
 
@@ -85,6 +85,14 @@ enum Scripts {
       navigator.setAppBadge = (count) => { post({ type: 'badge', count: count === undefined ? -1 : Number(count) }); return Promise.resolve(); };
       navigator.clearAppBadge = () => { post({ type: 'badge', count: 0 }); return Promise.resolve(); };
     })();
+    """
+
+    /// Runs in the isolated world that owns the message handler. Slack switches to a different
+    /// search UI, one that ignores arrow keys, when the page itself can see `window.webkit`.
+    static let relay = """
+    window.addEventListener('__switchboard', (e) => {
+      try { window.webkit.messageHandlers.switchboard.postMessage(JSON.parse(e.detail)); } catch (_) {}
+    });
     """
 
     /// Async function body: returns candidate icon URLs, best first.

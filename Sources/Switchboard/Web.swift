@@ -172,9 +172,11 @@ final class ServiceController: NSObject, ObservableObject {
         configuration.preferences.setValue(true, forKey: "developerExtrasEnabled")
         configuration.mediaTypesRequiringUserActionForPlayback = []
         configuration.userContentController.addUserScript(
+            WKUserScript(source: Scripts.relay, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .bridge))
+        configuration.userContentController.addUserScript(
             WKUserScript(source: Scripts.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: false))
         let handler = ScriptHandler()
-        configuration.userContentController.add(handler, name: "switchboard")
+        configuration.userContentController.add(handler, contentWorld: .bridge, name: "switchboard")
         webView = ServiceWebView(frame: .zero, configuration: configuration)
         super.init()
 
@@ -200,7 +202,7 @@ final class ServiceController: NSObject, ObservableObject {
         badgeTimer?.invalidate()
         titleObservation = nil
         webView.stopLoading()
-        webView.configuration.userContentController.removeScriptMessageHandler(forName: "switchboard")
+        webView.configuration.userContentController.removeScriptMessageHandler(forName: "switchboard", contentWorld: .bridge)
         webView.removeFromSuperview()
         popups.forEach { $0.close() }
     }
@@ -482,6 +484,10 @@ extension ServiceController: WKUIDelegate {
                  initiatedBy frame: WKFrameInfo, withSystemAudio: Bool, decisionHandler: @escaping (Int) -> Void) {
         decisionHandler(1)
     }
+}
+
+private extension WKContentWorld {
+    static let bridge = WKContentWorld.world(name: "switchboard")
 }
 
 @MainActor
