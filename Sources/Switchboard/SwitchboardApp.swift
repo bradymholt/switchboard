@@ -59,6 +59,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, UNUs
     func applicationDidFinishLaunching(_ notification: Notification) {
         UNUserNotificationCenter.current().delegate = self
         if MacNotifications.enabled { MacNotifications.requestAuthorization() }
+        // Web views otherwise follow the system autocorrect setting, and its bubble swallows the
+        // arrow keys that pages like Slack's search use to move through results. Safari defaults it off.
+        UserDefaults.standard.register(defaults: ["WebAutomaticSpellingCorrectionEnabled": false])
 
         let store = ServiceStore.shared
         let sidebar = NSHostingView(rootView: SidebarView(store: store))
