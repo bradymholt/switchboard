@@ -62,7 +62,7 @@ enum WebRouting {
 
     static func userAgent(for setting: String?) -> String? {
         switch setting?.lowercased() {
-        case nil, "", "safari": return nil
+        case nil, "", "safari", "chrome-js": return nil
         case "chrome": return chromeUserAgent
         default: return setting
         }
@@ -175,6 +175,10 @@ final class ServiceController: NSObject, ObservableObject {
             WKUserScript(source: Scripts.relay, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .bridge))
         configuration.userContentController.addUserScript(
             WKUserScript(source: Scripts.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        if config.userAgent?.lowercased() == "chrome-js" {
+            configuration.userContentController.addUserScript(
+                WKUserScript(source: Scripts.chromeNavigator(WebRouting.chromeUserAgent), injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        }
         let handler = ScriptHandler()
         configuration.userContentController.add(handler, contentWorld: .bridge, name: "switchboard")
         webView = ServiceWebView(frame: .zero, configuration: configuration)
