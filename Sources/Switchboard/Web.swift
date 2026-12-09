@@ -175,6 +175,8 @@ final class ServiceController: NSObject, ObservableObject {
             WKUserScript(source: Scripts.relay, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .bridge))
         configuration.userContentController.addUserScript(
             WKUserScript(source: Scripts.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: Scripts.slackHuddles, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let handler = ScriptHandler()
         configuration.userContentController.add(handler, contentWorld: .bridge, name: "switchboard")
         webView = ServiceWebView(frame: .zero, configuration: configuration)
