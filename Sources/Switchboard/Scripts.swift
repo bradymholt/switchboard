@@ -87,7 +87,7 @@ enum Scripts {
     })();
     """
 
-    /// Slack huddles don't work in WebKit, so huddle buttons open the conversation in the Slack app instead.
+    /// Slack huddles don't work in WebKit, so huddle buttons open the huddle in the Slack app instead.
     static let slackHuddles = """
     (() => {
       if (!/(^|\\.)slack\\.com$/.test(location.hostname)) return;
@@ -120,13 +120,15 @@ enum Scripts {
         const path = location.pathname.split('/');
         const team = path[2];
         const id = (control && control.invite && conversationNear(control.el)) || path[3];
-        const url = team && id && idPattern.test(id)
-          ? `slack://channel?team=${team}&id=${id}`
-          : team ? `slack://open?team=${team}` : 'slack://open';
+        if (team && id && idPattern.test(id)) {
+          const url = `https://app.slack.com/huddle/${team}/${id}`;
+          console.info('[switchboard] huddle → Slack app', url);
+          window.dispatchEvent(new CustomEvent('__switchboard', { detail: JSON.stringify({ type: 'slackHuddle', url }) }));
+          return;
+        }
+        const url = team ? `slack://open?team=${team}` : 'slack://open';
         console.info('[switchboard] huddle → Slack app', url);
         location.assign(url);
-        // The Slack app acts on the link it received before this one, so send it again.
-        setTimeout(() => location.assign(url), 500);
       };
 
       window.addEventListener('click', (e) => {

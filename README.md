@@ -77,7 +77,7 @@ Edit `~/.config/switchboard/services.json` (⌘, in the app). Changes apply with
 - ⌘1–9 switch services, ⇧⌘[ / ⇧⌘] cycle, ⌘R reload, ⌘[ / ⌘] back/forward, ⌘= / ⌘- / ⌘0 zoom, ⌘F find in page.
 - Closing the window hides it; services keep running. Right-click an icon for reload / open in browser / copy URL.
 - Web Inspector: View → Show Web Inspector (⌥⌘I).
-- Slack huddles don't work in WebKit, so huddle buttons and ⇧⌘H open the conversation in the Slack desktop app instead. Slack only shows the huddle button with `"userAgent": "chrome"`.
+- Slack huddles don't work in WebKit, so huddle buttons and ⇧⌘H open the huddle in the Slack desktop app instead. Slack only shows the huddle button with `"userAgent": "chrome"`.
 
 ## License
 
