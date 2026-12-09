@@ -87,27 +87,6 @@ enum Scripts {
     })();
     """
 
-    /// Keeps Safari's HTTP user agent, so servers send Safari-tuned code, while page scripts see Chrome.
-    static func chromeNavigator(_ userAgent: String) -> String {
-        let major = userAgent.split(separator: "Chrome/").last?.split(separator: ".").first ?? "141"
-        return """
-        (() => {
-          const ua = \(String(reflecting: userAgent));
-          const brands = [{ brand: 'Google Chrome', version: '\(major)' }, { brand: 'Chromium', version: '\(major)' }, { brand: 'Not_A Brand', version: '24' }];
-          const uaData = {
-            brands, mobile: false, platform: 'macOS',
-            getHighEntropyValues: () => Promise.resolve({ brands, mobile: false, platform: 'macOS', platformVersion: '15.0.0', architecture: 'arm', fullVersionList: brands }),
-            toJSON: () => ({ brands, mobile: false, platform: 'macOS' }),
-          };
-          const define = (name, value) => Object.defineProperty(Navigator.prototype, name, { get: () => value, configurable: true });
-          define('userAgent', ua);
-          define('appVersion', ua.replace(/^Mozilla\\//, ''));
-          define('vendor', 'Google Inc.');
-          define('userAgentData', uaData);
-        })();
-        """
-    }
-
     /// Runs in the isolated world that owns the message handler. Slack switches to a different
     /// search UI, one that ignores arrow keys, when the page itself can see `window.webkit`.
     static let relay = """
