@@ -116,13 +116,28 @@ enum Scripts {
         return null;
       };
 
+      // The Slack app ignores DM IDs in channel links, so DMs open by the other person's user ID,
+      // read from their avatar URL (…/TEAM-USER-hash-size) in the conversation header.
+      const dmUser = (from) => {
+        const start = from || [...document.querySelectorAll('button, [role="button"]')].find((b) => /huddle/.test(label(b)));
+        for (let a = start, i = 0; a && i < 10; a = a.parentElement, i++) {
+          for (const img of a.querySelectorAll('img[src*="slack-edge.com"]')) {
+            const m = img.src.match(/\\/T[A-Z0-9]+-(U[A-Z0-9]+)-/);
+            if (m) return m[1];
+          }
+        }
+        return null;
+      };
+
       const openInApp = (control) => {
         const path = location.pathname.split('/');
         const team = path[2];
         const id = (control && control.invite && conversationNear(control.el)) || path[3];
-        const url = team && id && idPattern.test(id)
-          ? `slack://channel?team=${team}&id=${id}`
-          : team ? `slack://open?team=${team}` : 'slack://open';
+        const user = id && id.startsWith('D') && dmUser(control && control.el);
+        const url = !team ? 'slack://open'
+          : user ? `slack://user?team=${team}&id=${user}`
+          : id && idPattern.test(id) ? `slack://channel?team=${team}&id=${id}`
+          : `slack://open?team=${team}`;
         console.info('[switchboard] huddle → Slack app', url);
         location.assign(url);
       };
