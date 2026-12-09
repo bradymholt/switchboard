@@ -87,6 +87,65 @@ enum Scripts {
     })();
     """
 
+    /// Slack huddles don't work in WebKit, so huddle buttons open the huddle in the Slack app instead.
+    static let slackHuddles = """
+    (() => {
+      if (!/(^|\\.)slack\\.com$/.test(location.hostname)) return;
+      const idPattern = /\\b([CDG][A-Z0-9]{8,})\\b/;
+      const label = (el) => [el.getAttribute('data-qa'), el.getAttribute('aria-label'), el.tagName === 'A' ? '' : el.textContent].join(' ').toLowerCase();
+      const isHuddle = (el) => !!el && /huddle/.test([el.getAttribute('data-qa'), el.getAttribute('aria-label')].join(' ').toLowerCase());
+
+      const huddleControl = (target) => {
+        const el = target.closest && target.closest('button, [role="button"], [role="menuitem"], a');
+        if (!el) return null;
+        if (/huddle/.test(label(el))) return { el, invite: false };
+        if (!/\\b(join|accept|answer)\\b/.test(label(el))) return null;
+        for (let a = el.parentElement, i = 0; a && i < 10; a = a.parentElement, i++) if (isHuddle(a)) return { el, invite: true };
+        return null;
+      };
+
+      const conversationNear = (el) => {
+        for (let a = el, i = 0; a && i < 12; a = a.parentElement, i++) {
+          for (const attr of a.attributes || []) {
+            if (attr.name.startsWith('data-') || attr.name === 'href') {
+              const m = attr.value.match(idPattern);
+              if (m) return m[1];
+            }
+          }
+        }
+        return null;
+      };
+
+      const openInApp = (control) => {
+        const path = location.pathname.split('/');
+        const team = path[2];
+        const id = (control && control.invite && conversationNear(control.el)) || path[3];
+        if (team && id && idPattern.test(id)) {
+          const url = `https://app.slack.com/huddle/${team}/${id}`;
+          window.dispatchEvent(new CustomEvent('__switchboard', { detail: JSON.stringify({ type: 'slackHuddle', url }) }));
+        } else {
+          location.assign(team ? `slack://open?team=${team}` : 'slack://open');
+        }
+      };
+
+      window.addEventListener('click', (e) => {
+        const control = huddleControl(e.target);
+        if (!control) return;
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        openInApp(control);
+      }, true);
+
+      window.addEventListener('keydown', (e) => {
+        if (e.metaKey && e.shiftKey && !e.altKey && !e.ctrlKey && e.key.toLowerCase() === 'h') {
+          e.preventDefault();
+          e.stopImmediatePropagation();
+          openInApp(null);
+        }
+      }, true);
+    })();
+    """
+
     /// Runs in the isolated world that owns the message handler. Slack switches to a different
     /// search UI, one that ignores arrow keys, when the page itself can see `window.webkit`.
     static let relay = """

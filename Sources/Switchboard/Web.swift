@@ -175,6 +175,8 @@ final class ServiceController: NSObject, ObservableObject {
             WKUserScript(source: Scripts.relay, injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .bridge))
         configuration.userContentController.addUserScript(
             WKUserScript(source: Scripts.bridge, injectionTime: .atDocumentStart, forMainFrameOnly: false))
+        configuration.userContentController.addUserScript(
+            WKUserScript(source: Scripts.slackHuddles, injectionTime: .atDocumentStart, forMainFrameOnly: true))
         let handler = ScriptHandler()
         configuration.userContentController.add(handler, contentWorld: .bridge, name: "switchboard")
         webView = ServiceWebView(frame: .zero, configuration: configuration)
@@ -275,6 +277,12 @@ final class ServiceController: NSObject, ObservableObject {
         case "badge":
             appBadge = Badge(fromScriptValue: body["count"])
             updateBadge()
+        case "slackHuddle":
+            guard let string = body["url"] as? String, string.hasPrefix("https://app.slack.com/huddle/"),
+                  let url = URL(string: string) else { return }
+            NSWorkspace.shared.open(url)
+            // The Slack app acts on the huddle link it received before this one, so send it again.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { NSWorkspace.shared.open(url) }
         default:
             break
         }
