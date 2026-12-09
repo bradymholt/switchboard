@@ -122,13 +122,10 @@ enum Scripts {
         const id = (control && control.invite && conversationNear(control.el)) || path[3];
         if (team && id && idPattern.test(id)) {
           const url = `https://app.slack.com/huddle/${team}/${id}`;
-          console.info('[switchboard] huddle → Slack app', url);
           window.dispatchEvent(new CustomEvent('__switchboard', { detail: JSON.stringify({ type: 'slackHuddle', url }) }));
-          return;
+        } else {
+          location.assign(team ? `slack://open?team=${team}` : 'slack://open');
         }
-        const url = team ? `slack://open?team=${team}` : 'slack://open';
-        console.info('[switchboard] huddle → Slack app', url);
-        location.assign(url);
       };
 
       window.addEventListener('click', (e) => {
