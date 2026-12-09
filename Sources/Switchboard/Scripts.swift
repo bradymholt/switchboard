@@ -98,9 +98,9 @@ enum Scripts {
       const huddleControl = (target) => {
         const el = target.closest && target.closest('button, [role="button"], [role="menuitem"], a');
         if (!el) return null;
-        if (/huddle/.test(label(el))) return el;
+        if (/huddle/.test(label(el))) return { el, invite: false };
         if (!/\\b(join|accept|answer)\\b/.test(label(el))) return null;
-        for (let a = el.parentElement, i = 0; a && i < 10; a = a.parentElement, i++) if (isHuddle(a)) return el;
+        for (let a = el.parentElement, i = 0; a && i < 10; a = a.parentElement, i++) if (isHuddle(a)) return { el, invite: true };
         return null;
       };
 
@@ -116,10 +116,10 @@ enum Scripts {
         return null;
       };
 
-      const openInApp = (el) => {
+      const openInApp = (control) => {
         const path = location.pathname.split('/');
         const team = path[2];
-        const id = (el && conversationNear(el)) || path[3];
+        const id = (control && control.invite && conversationNear(control.el)) || path[3];
         const url = team && id && idPattern.test(id)
           ? `slack://channel?team=${team}&id=${id}`
           : team ? `slack://open?team=${team}` : 'slack://open';
@@ -128,11 +128,11 @@ enum Scripts {
       };
 
       window.addEventListener('click', (e) => {
-        const el = huddleControl(e.target);
-        if (!el) return;
+        const control = huddleControl(e.target);
+        if (!control) return;
         e.preventDefault();
         e.stopImmediatePropagation();
-        openInApp(el);
+        openInApp(control);
       }, true);
 
       window.addEventListener('keydown', (e) => {
