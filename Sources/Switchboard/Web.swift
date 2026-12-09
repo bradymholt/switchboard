@@ -281,6 +281,8 @@ final class ServiceController: NSObject, ObservableObject {
             guard let string = body["url"] as? String, string.hasPrefix("https://app.slack.com/huddle/"),
                   let url = URL(string: string) else { return }
             NSWorkspace.shared.open(url)
+            // The Slack app acts on the huddle link it received before this one, so send it again.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { NSWorkspace.shared.open(url) }
         default:
             break
         }
