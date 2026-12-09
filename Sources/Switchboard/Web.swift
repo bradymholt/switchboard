@@ -280,11 +280,7 @@ final class ServiceController: NSObject, ObservableObject {
         case "slackHuddle":
             guard let string = body["url"] as? String, string.hasPrefix("https://app.slack.com/huddle/"),
                   let url = URL(string: string) else { return }
-            if let slack = NSWorkspace.shared.urlForApplication(withBundleIdentifier: "com.tinyspeck.slackmacgap") {
-                NSWorkspace.shared.open([url], withApplicationAt: slack, configuration: NSWorkspace.OpenConfiguration())
-            } else {
-                NSWorkspace.shared.open(url)
-            }
+            NSWorkspace.shared.open(url)
         default:
             break
         }
