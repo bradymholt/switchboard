@@ -125,6 +125,8 @@ enum Scripts {
           : team ? `slack://open?team=${team}` : 'slack://open';
         console.info('[switchboard] huddle → Slack app', url);
         location.assign(url);
+        // The Slack app acts on the link it received before this one, so send it again.
+        setTimeout(() => location.assign(url), 500);
       };
 
       window.addEventListener('click', (e) => {
